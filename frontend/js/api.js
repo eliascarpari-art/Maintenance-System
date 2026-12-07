@@ -1,8 +1,8 @@
 import { auth } from "./firebase.js";
 
 // URL base da API: único local onde ela é definida no frontend.
-export const API_BASE_URL = "http://localhost:3000";
-
+//export const API_BASE_URL = "http://localhost:3000";
+export const API_BASE_URL = "https://maintenance-system-lwak.onrender.com";
 // Erro de requisição com status HTTP e mensagem em português.
 export class ApiError extends Error {
     constructor(status, message) {
