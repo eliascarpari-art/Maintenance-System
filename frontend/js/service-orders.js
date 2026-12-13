@@ -581,10 +581,7 @@ onAuthStateChanged(auth, async user => {
     roleBadge.textContent = `Perfil: ${getRoleLabel(currentRole)}`;
     roleBadge.classList.remove("d-none");
 
-    btnNewServiceOrder.classList.toggle(
-    "d-none",
-    !canManageServiceOrders(currentRole)
-    );
+    btnNewServiceOrder.classList.remove("d-none");
 
     navUsers.classList.toggle(
         "d-none",
