@@ -19,6 +19,48 @@ async function getServiceOrderById(id) {
     });
 }
 
+// Busca todas as ordens de serviço vinculadas a um equipamento,
+// incluindo o nome do técnico responsável.
+async function getServiceOrdersByEquipment(equipmentId) {
+    const serviceOrders = await prisma.serviceOrder.findMany({
+        where: {
+            equipmentId
+        },
+        orderBy: {
+            date: "desc"
+        }
+    });
+
+    const technicianIds = [
+        ...new Set(serviceOrders.map(order => order.technicianId))
+    ];
+
+    const technicians = await prisma.technician.findMany({
+        where: {
+            id: {
+                in: technicianIds
+            }
+        },
+        select: {
+            id: true,
+            name: true
+        }
+    });
+
+    return serviceOrders.map(order => {
+        const technician = technicians.find(
+            technician => technician.id === order.technicianId
+        );
+
+        return {
+            ...order,
+            technicianName: technician
+                ? technician.name
+                : "Técnico não encontrado"
+        };
+    });
+}
+
 // Cadastra uma nova ordem de serviço.
 async function createServiceOrder(data) {
     return await prisma.serviceOrder.create({
@@ -48,6 +90,7 @@ async function deleteServiceOrder(id) {
 module.exports = {
     getAllServiceOrders,
     getServiceOrderById,
+    getServiceOrdersByEquipment,
     createServiceOrder,
     updateServiceOrder,
     deleteServiceOrder

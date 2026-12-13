@@ -1,10 +1,27 @@
+
 import { signOut, onAuthStateChanged } from
     'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
+
 import { auth } from "./firebase.js";
 import { apiRequest } from "./api.js";
-import { refreshUserRole, canEditEquipments, isAdmin, getRoleLabel } from "./auth-role.js";
-import {showIn,hideIn,createCell,createActionButton,formatDate,showSuccess,renderMessageRow} from "./utils.js";
-import{redirectIfUnauthorized}from "./auth-utils.js";
+import {
+    refreshUserRole,
+    canEditEquipments,
+    isAdmin,
+    getRoleLabel
+} from "./auth-role.js";
+
+import {
+    showIn,
+    hideIn,
+    createCell,
+    createActionButton,
+    formatDate,
+    showSuccess,
+    renderMessageRow
+} from "./utils.js";
+
+import { redirectIfUnauthorized } from "./auth-utils.js";
 
 const logoutButton = document.getElementById("logoutButton");
 const userInfo = document.getElementById("userInfo");
@@ -15,7 +32,7 @@ const equipmentForm = document.getElementById("equipmentForm");
 const formAlert = document.getElementById("formAlert");
 const searchInput = document.getElementById("searchInput");
 
-//Modal
+// Modal de equipamento
 const modalTitle = document.getElementById("equipmentModalTitle");
 const nameInput = document.getElementById("equipmentName");
 const patrimonyInput = document.getElementById("equipmentPatrimony");
@@ -27,14 +44,33 @@ const photoInput = document.getElementById("equipmentPhoto");
 const equipmentPhotoPreview = document.getElementById("equipmentPhotoPreview");
 const equipmentPhotoPreviewContainer = document.getElementById("equipmentPhotoPreviewContainer");
 const btnSave = document.getElementById("btnSaveEquipment");
-const equipmentModal = new bootstrap.Modal(document.getElementById("equipmentModal"));
-const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
+
+const equipmentModal = new bootstrap.Modal(
+    document.getElementById("equipmentModal")
+);
+
+// Modal de exclusão
+const deleteModal = new bootstrap.Modal(
+    document.getElementById("deleteModal")
+);
+
 const deleteMessage = document.getElementById("deleteMessage");
 const deleteAlert = document.getElementById("deleteAlert");
 const btnConfirmDelete = document.getElementById("btnConfirmDelete");
+
+// Modal de histórico
+const equipmentHistoryModal = new bootstrap.Modal(
+    document.getElementById("equipmentHistoryModal")
+);
+
+const equipmentHistoryInfo = document.getElementById("equipmentHistoryInfo");
+const equipmentHistoryTable = document.getElementById("equipmentHistoryTable");
+const historyAlert = document.getElementById("historyAlert");
+
 const equipmentLocation = document.getElementById("equipmentLocation");
 
-
+const roleBadge = document.getElementById("roleBadge");
+const navUsers = document.getElementById("navUsers");
 
 const statusLabels = {
     active: "Ativo",
@@ -43,51 +79,52 @@ const statusLabels = {
     inactive: "Inativo"
 };
 
-// Estado da tela: lista carregada, id em edição (null = cadastro) e id a excluir.
+// Estado da tela.
 let equipments = [];
 let editingId = null;
 let deletingId = null;
 let currentRole = "viewer";
-const roleBadge = document.getElementById("roleBadge");
-const navUsers = document.getElementById("navUsers");
 
-
-//barra de pesquisa
+// Barra de pesquisa
 searchInput.addEventListener("input", () => {
     renderTable();
 });
 
-
-
-// "Porteiro" da página: roda ao carregar e sempre que o login mudar.
-// Sem usuário logado, redireciona para o login. Com usuário, mostra o e-mail,
-// descobre o perfil (role), ajusta a interface conforme as permissões
-// (botão "Novo", menu "Usuários") e então carrega a lista de equipamentos.
-// Se falhar ao obter o perfil, assume "viewer" (o mais restrito).
+// Autenticação e carregamento inicial
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
         window.location.href = "../login.html";
         return;
     }
+
     userInfo.textContent = `Usuário: ${user.email}`;
+
     try {
-        // Renova o token para refletir mudanças recentes de perfil.
         currentRole = await refreshUserRole(user);
     } catch (error) {
         console.error("Falha ao obter o perfil:", error.code);
         currentRole = "viewer";
     }
+
     roleBadge.textContent = `Perfil: ${getRoleLabel(currentRole)}`;
     roleBadge.classList.remove("d-none");
-    btnNewEquipment.classList.toggle("d-none", !canEditEquipments(currentRole));
-    navUsers.classList.toggle("d-none", !isAdmin(currentRole));
+
+    btnNewEquipment.classList.toggle(
+        "d-none",
+        !canEditEquipments(currentRole)
+    );
+
+    navUsers.classList.toggle(
+        "d-none",
+        !isAdmin(currentRole)
+    );
+
     await loadEquipments();
     await loadCategoryOptions();
     await loadLocationOptions();
 });
 
-
-// BOTÃO SAIR 
+// Botão sair
 logoutButton.addEventListener("click", async () => {
     try {
         await signOut(auth);
@@ -98,10 +135,7 @@ logoutButton.addEventListener("click", async () => {
     }
 });
 
-
-
-// Aqui criamos a tabela a partir dos equipamentos cadastrados 
-
+// Renderiza a tabela de equipamentos
 function renderTable() {
     const search = searchInput.value.trim().toLowerCase();
 
@@ -137,6 +171,7 @@ function renderTable() {
         row.appendChild(createCell(equipment.category || "-"));
         row.appendChild(createCell(equipment.location || "-"));
         row.appendChild(createCell(formatDate(equipment.acquisitionDate)));
+
         row.appendChild(createCell(
             statusLabels[equipment.status] || equipment.status
         ));
@@ -146,6 +181,7 @@ function renderTable() {
 
         if (equipment.photo) {
             const img = document.createElement("img");
+
             img.src = equipment.photo;
             img.alt = "Foto do equipamento";
             img.style.width = "50px";
@@ -169,16 +205,28 @@ function renderTable() {
         // Ações
         const actions = document.createElement("td");
 
+        // Histórico liberado para todos os usuários autenticados.
+        actions.appendChild(createActionButton(
+            "Histórico",
+            "btn-outline-info",
+            "history",
+            equipment.id
+        ));
+
         if (canEditEquipments(currentRole)) {
             actions.appendChild(createActionButton(
-                "Editar", "btn-outline-primary", "edit", equipment.id
+                "Editar",
+                "btn-outline-primary",
+                "edit",
+                equipment.id
             ));
 
             actions.appendChild(createActionButton(
-                "Excluir", "btn-danger", "delete", equipment.id
+                "Excluir",
+                "btn-danger",
+                "delete",
+                equipment.id
             ));
-        } else {
-            actions.textContent = "-";
         }
 
         row.appendChild(actions);
@@ -186,15 +234,17 @@ function renderTable() {
     });
 }
 
-
-// Busca a lista de equipamentos na API (GET /equipments) e atualiza a tabela.
-// Enquanto espera, mostra "Carregando...". Em caso de erro: se for 401,
-// redireciona para o login; senão, mostra a mensagem de falha na tabela e no alerta.
+// Busca equipamentos na API
 async function loadEquipments() {
-    renderMessageRow(equipmentsTable, "Carregando equipamentos...", 8);
+    renderMessageRow(
+        equipmentsTable,
+        "Carregando equipamentos...",
+        8
+    );
 
     try {
         equipments = await apiRequest("/equipments");
+
         hideIn(pageAlert);
         renderTable();
 
@@ -215,52 +265,125 @@ async function loadEquipments() {
     }
 }
 
-// Deixa o formulário do modal limpo para um novo uso: zera os campos,
-// remove as marcações de erro de validação, esconde o alerta do formulário
-// e apaga a opção temporária de status criada por selectStatus em uma edição anterior.
-function resetForm() {
-    equipmentForm.reset();
-    equipmentForm.querySelectorAll(".is-invalid").forEach(el => el.classList.remove("is-invalid"));
-    hideIn(formAlert);
-    // Remove a opção temporária de status legado criada em edição anterior.
-    statusInput.querySelectorAll("option[data-legacy]").forEach(option => option.remove());
+// Busca o histórico de ordens de serviço de um equipamento
+async function loadEquipmentHistory(equipment) {
+    equipmentHistoryInfo.textContent =
+        `${equipment.name} — Patrimônio: ${equipment.patrimony}`;
+
+    equipmentHistoryTable.replaceChildren();
+
+    renderMessageRow(
+        equipmentHistoryTable,
+        "Carregando histórico...",
+        6
+    );
+
+    hideIn(historyAlert);
+
+    equipmentHistoryModal.show();
+
+    try {
+        const serviceOrders = await apiRequest(
+            `/service-orders/equipment/${equipment.id}`
+        );
+
+        equipmentHistoryTable.replaceChildren();
+
+        if (serviceOrders.length === 0) {
+            renderMessageRow(
+                equipmentHistoryTable,
+                "Nenhuma ordem de serviço encontrada para este equipamento.",
+                6
+            );
+            return;
+        }
+
+        serviceOrders.forEach(order => {
+            const row = document.createElement("tr");
+
+            row.appendChild(createCell(formatDate(order.date)));
+
+            // Exibe o ID do técnico enquanto a API não retornar seu nome.
+            row.appendChild(createCell(
+                order.technicianName || "-"
+            ));
+
+            row.appendChild(createCell(order.description || "-"));
+            row.appendChild(createCell(order.priority || "-"));
+            row.appendChild(createCell(order.status || "-"));
+
+            row.appendChild(createCell(
+                order.completedAt
+                    ? formatDate(order.completedAt)
+                    : "-"
+            ));
+
+            equipmentHistoryTable.appendChild(row);
+        });
+
+    } catch (error) {
+        if (await redirectIfUnauthorized(error)) {
+            return;
+        }
+
+        console.error("Erro ao carregar histórico:", error);
+
+        renderMessageRow(
+            equipmentHistoryTable,
+            "Não foi possível carregar o histórico.",
+            6
+        );
+
+        showIn(historyAlert, error.message);
+    }
 }
 
-// Seleciona o status no <select> do formulário. Se o status do equipamento
-// não existir entre as opções fixas (ex.: um valor antigo/legado no banco),
-// cria uma opção temporária para ele, assim o valor não se perde ao editar.
-// Garante que um status fora da lista fixa continue selecionável na edição.
+// Limpa o formulário
+function resetForm() {
+    equipmentForm.reset();
+
+    equipmentForm.querySelectorAll(".is-invalid").forEach(el => {
+        el.classList.remove("is-invalid");
+    });
+
+    hideIn(formAlert);
+
+    statusInput.querySelectorAll("option[data-legacy]").forEach(option => {
+        option.remove();
+    });
+}
+
+// Seleciona status, incluindo valores antigos
 function selectStatus(status) {
-    const exists = Array.from(statusInput.options).some(option => option.value === status);
+    const exists = Array.from(statusInput.options)
+        .some(option => option.value === status);
+
     if (!exists) {
         const option = document.createElement("option");
+
         option.value = status;
         option.textContent = status;
         option.dataset.legacy = "true";
+
         statusInput.appendChild(option);
     }
+
     statusInput.value = status;
 }
 
-// Ouvinte do botão "Novo equipamento": entra em modo de cadastro
-// (editingId = null), limpa o formulário, define o título do modal,
-// pré-seleciona o status "Ativo" e abre o modal.
+// Botão novo equipamento
 btnNewEquipment.addEventListener("click", () => {
     editingId = null;
+
     resetForm();
+
     modalTitle.textContent = "Novo Equipamento";
     statusInput.value = "active";
+
     equipmentModal.show();
-    console.log("iniciando o modal");
 });
 
-// Ouvinte único no corpo da tabela (delegação de eventos) que trata os cliques
-// nos botões Editar e Excluir, mesmo os criados dinamicamente.
-// - Excluir: guarda o id, monta a mensagem de confirmação e abre o modal de exclusão.
-// - Editar: busca o equipamento atualizado na API, preenche o formulário e abre o modal.
-// Trata 401 (volta ao login) e 404 (equipamento já não existe: recarrega a lista).
-// Edição e exclusão por delegação de eventos no corpo da tabela.
-
+// Eventos dos botões da tabela
 equipmentsTable.addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]");
 
@@ -270,16 +393,35 @@ equipmentsTable.addEventListener("click", async (event) => {
 
     const id = Number(button.dataset.id);
 
+    // Histórico
+    if (button.dataset.action === "history") {
+        const equipment = equipments.find(item => item.id === id);
+
+        if (equipment) {
+            await loadEquipmentHistory(equipment);
+        }
+
+        return;
+    }
+
+    // Exclusão
     if (button.dataset.action === "delete") {
         const equipment = equipments.find(item => item.id === id);
 
         deletingId = id;
+
         hideIn(deleteAlert);
 
         deleteMessage.textContent =
             `Deseja realmente excluir o equipamento "${equipment ? equipment.name : id}"? Esta ação não pode ser desfeita.`;
 
         deleteModal.show();
+
+        return;
+    }
+
+    // Edição
+    if (button.dataset.action !== "edit") {
         return;
     }
 
@@ -287,11 +429,11 @@ equipmentsTable.addEventListener("click", async (event) => {
         const equipment = await apiRequest(`/equipments/${id}`);
 
         editingId = id;
+
         resetForm();
 
         modalTitle.textContent = "Editar Equipamento";
 
-        // Preenche os campos do equipamento
         nameInput.value = equipment.name || "";
         patrimonyInput.value = equipment.patrimony || "";
         categoryInput.value = equipment.category || "";
@@ -303,7 +445,6 @@ equipmentsTable.addEventListener("click", async (event) => {
             ? String(equipment.acquisitionDate).slice(0, 10)
             : "";
 
-        // Exibe a foto já cadastrada, se existir
         if (equipment.photo) {
             equipmentPhotoPreview.src = equipment.photo;
             equipmentPhotoPreviewContainer.classList.remove("d-none");
@@ -329,29 +470,24 @@ equipmentsTable.addEventListener("click", async (event) => {
     }
 });
 
-// Valida no navegador os campos obrigatórios (nome, patrimônio e status).
-// Marca com "is-invalid" (borda vermelha do Bootstrap) os que estiverem vazios
-// e retorna true somente se todos estiverem preenchidos.
-// Valida os campos obrigatórios (name, patrimony, status), como no backend.
+// Validação do formulário
 function validateForm() {
     let valid = true;
+
     [nameInput, patrimonyInput, statusInput].forEach(input => {
         const empty = input.value.trim() === "";
+
         input.classList.toggle("is-invalid", empty);
+
         if (empty) {
             valid = false;
         }
     });
+
     return valid;
 }
 
-// Ouvinte do envio do formulário (cadastro e edição). Impede o envio padrão,
-// valida os campos e monta o payload. Se editingId existir, faz PUT em
-// /equipments/{id}; senão, POST em /equipments. Em caso de sucesso, fecha o modal,
-// mostra a mensagem e recarrega a lista. O botão Salvar fica desabilitado durante
-// a requisição para evitar cliques duplicados.
-//EVENTO DO BOTAO SALVAR EQUIPAMENTO
-
+// Cadastro e edição de equipamento
 equipmentForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -374,7 +510,6 @@ equipmentForm.addEventListener("submit", async (event) => {
         dateInput.value || ""
     );
 
-    // Adiciona a foto somente se uma nova imagem foi selecionada.
     if (photoInput.files.length > 0) {
         formData.append("photo", photoInput.files[0]);
     }
@@ -385,7 +520,9 @@ equipmentForm.addEventListener("submit", async (event) => {
 
     try {
         await apiRequest(
-            isEditing ? `/equipments/${editingId}` : "/equipments",
+            isEditing
+                ? `/equipments/${editingId}`
+                : "/equipments",
             {
                 method: isEditing ? "PUT" : "POST",
                 body: formData
@@ -416,50 +553,54 @@ equipmentForm.addEventListener("submit", async (event) => {
     }
 });
 
-
-// Ouvinte do botão de confirmação do modal de exclusão: envia DELETE para
-// /equipments/{id} usando o id guardado em deletingId. Em caso de sucesso, fecha o modal,
-// limpa o id, mostra a mensagem e recarrega a lista. Em caso de erro, mostra o aviso
-// dentro do próprio modal. O botão fica desabilitado durante a requisição.
+// Exclusão de equipamento
 btnConfirmDelete.addEventListener("click", async () => {
     if (deletingId === null) {
         return;
     }
+
     btnConfirmDelete.disabled = true;
+
     try {
-        await apiRequest(`/equipments/${deletingId}`, { method: "DELETE" });
+        await apiRequest(
+            `/equipments/${deletingId}`,
+            { method: "DELETE" }
+        );
+
         deleteModal.hide();
+
         deletingId = null;
+
         showSuccess("Equipamento excluído com sucesso.");
+
         await loadEquipments();
         await loadCategoryOptions();
         await loadLocationOptions();
+
     } catch (error) {
         if (await redirectIfUnauthorized(error)) {
             return;
         }
+
         showIn(deleteAlert, error.message);
+
     } finally {
         btnConfirmDelete.disabled = false;
     }
 });
 
-
-
-
-
-
-//Carregar as categoria cadastradas
+// Carrega as categorias cadastradas
 async function loadCategoryOptions() {
     const categoryData = await apiRequest("/categories");
 
-    equipmentCategory.replaceChildren();
+    categoryInput.replaceChildren();
 
     const defaultOption = document.createElement("option");
+
     defaultOption.value = "";
     defaultOption.textContent = "Selecione uma categoria";
 
-    equipmentCategory.appendChild(defaultOption);
+    categoryInput.appendChild(defaultOption);
 
     categoryData.forEach(category => {
         const option = document.createElement("option");
@@ -467,21 +608,22 @@ async function loadCategoryOptions() {
         option.value = category.name;
         option.textContent = category.name;
 
-        equipmentCategory.appendChild(option);
+        categoryInput.appendChild(option);
     });
 }
 
-//Carrega os locais
+// Carrega os locais cadastrados
 async function loadLocationOptions() {
     const locationData = await apiRequest("/locations");
 
-    equipmentLocation.replaceChildren();
+    locationInput.replaceChildren();
 
     const defaultOption = document.createElement("option");
+
     defaultOption.value = "";
     defaultOption.textContent = "Selecione um local";
 
-    equipmentLocation.appendChild(defaultOption);
+    locationInput.appendChild(defaultOption);
 
     locationData.forEach(location => {
         const option = document.createElement("option");
@@ -489,6 +631,6 @@ async function loadLocationOptions() {
         option.value = location.name;
         option.textContent = location.name;
 
-        equipmentLocation.appendChild(option);
+        locationInput.appendChild(option);
     });
 }

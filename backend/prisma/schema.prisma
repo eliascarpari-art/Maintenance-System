@@ -65,13 +65,14 @@ model Technician {
 
 
 model ServiceOrder {
-  id          Int      @id @default(autoincrement())
-  equipmentId Int
+  id           Int       @id @default(autoincrement())
+  equipmentId  Int
   technicianId Int
-  description String
-  priority    String
-  date        DateTime
-  status      String   @default("Aberta")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  description  String
+  priority     String
+  date         DateTime
+  status       String    @default("Aberta")
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }

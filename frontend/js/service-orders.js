@@ -50,9 +50,6 @@ const concludeMessage = document.getElementById("concludeMessage");
 const concludeAlert = document.getElementById("concludeAlert");
 const btnConfirmConclude = document.getElementById("btnConfirmConclude");
 
-// Elementos do modal de histórico.
-const serviceOrderHistory = document.getElementById("serviceOrderHistory");
-const historyAlert = document.getElementById("historyAlert");
 
 // Instâncias dos modais Bootstrap.
 const serviceOrderModal = new bootstrap.Modal(
@@ -63,9 +60,6 @@ const concludeModal = new bootstrap.Modal(
     document.getElementById("concludeModal")
 );
 
-const historyModal = new bootstrap.Modal(
-    document.getElementById("historyModal")
-);
 
 // Dados da página.
 let serviceOrders = [];
@@ -226,13 +220,6 @@ function renderTable() {
                 ));
             }
         }
-
-        actions.appendChild(createActionButton(
-            "Histórico",
-            "btn-outline-secondary",
-            "history",
-            serviceOrder.id
-        ));
 
         row.appendChild(actions);
         serviceOrdersTable.appendChild(row);
@@ -460,31 +447,7 @@ serviceOrdersTable.addEventListener("click", async event => {
 
         return;
     }
-
-    // Consulta do histórico.
-    if (button.dataset.action === "history") {
-        hideIn(historyAlert);
-
-        serviceOrderHistory.replaceChildren();
-
-        const row = document.createElement("tr");
-
-        row.appendChild(createCell(formatDate(serviceOrder.date)));
-        row.appendChild(createCell(serviceOrder.description));
-        row.appendChild(createCell(
-            getTechnicianName(serviceOrder.technicianId)
-        ));
-        row.appendChild(createCell(serviceOrder.status));
-
-        serviceOrderHistory.appendChild(row);
-
-        showIn(
-            historyAlert,
-            "Esta é a situação atual da ordem. O histórico de alterações ainda precisa ser implementado no backend."
-        );
-
-        historyModal.show();
-    }
+    
 });
 
 // Cadastra ou atualiza uma ordem de serviço.

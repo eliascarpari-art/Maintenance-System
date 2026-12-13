@@ -142,6 +142,30 @@ async function getServiceOrderById(req, res) {
     }
 }
 
+// Busca todas as ordens de serviço vinculadas a um equipamento.
+async function getServiceOrdersByEquipment(req, res) {
+    const equipmentId = parseId(req.params.equipmentId);
+
+    if (equipmentId === null) {
+        return res.status(400).json({
+            message: "Identificador de equipamento inválido."
+        });
+    }
+
+    try {
+        const serviceOrders =
+            await serviceOrderService.getServiceOrdersByEquipment(equipmentId);
+
+        res.json(serviceOrders);
+    } catch (error) {
+        console.error("Erro ao buscar histórico do equipamento:", error);
+
+        res.status(500).json({
+            message: "Erro ao buscar histórico do equipamento."
+        });
+    }
+}
+
 // Cadastra uma nova ordem de serviço.
 async function createServiceOrder(req, res) {
     const { data, error } = buildServiceOrderData(req.body, false);
@@ -206,6 +230,7 @@ async function deleteServiceOrder(req, res) {
 module.exports = {
     getAllServiceOrders,
     getServiceOrderById,
+    getServiceOrdersByEquipment,
     createServiceOrder,
     updateServiceOrder,
     deleteServiceOrder
