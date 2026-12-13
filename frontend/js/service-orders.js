@@ -200,7 +200,6 @@ function renderTable() {
         // Ações.
         const actions = document.createElement("td");
 
-        if (canManageServiceOrders(currentRole)) {
             actions.appendChild(createActionButton(
                 "Editar",
                 "btn-outline-primary",
@@ -219,7 +218,6 @@ function renderTable() {
                     serviceOrder.id
                 ));
             }
-        }
 
         row.appendChild(actions);
         serviceOrdersTable.appendChild(row);
