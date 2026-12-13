@@ -7,7 +7,6 @@ import { apiRequest } from "./api.js";
 
 import {
     refreshUserRole,
-    canEditEquipments,
     isAdmin,
     getRoleLabel
 } from "./auth-role.js";
