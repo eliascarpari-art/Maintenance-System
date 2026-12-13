@@ -24,11 +24,6 @@ export function canEditEquipments(role) {
     return role === "admin" || role === "editor";
 }
 
-// Permissão para acessar e executar operações em ordens de serviço.
-export function canManageServiceOrders(role) {
-    return role === "admin" || role === "editor" || role === "viewer";
-}
-
 // Verifica se é administrador.
 export function isAdmin(role) {
     return role === "admin";

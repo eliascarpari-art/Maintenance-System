@@ -561,7 +561,8 @@ logoutButton.addEventListener("click", async () => {
     }
 });
 
-// Verifica autenticação e perfil.
+
+ // Verifica autenticação e perfil.
 onAuthStateChanged(auth, async user => {
     if (!user) {
         window.location.href = "../login.html";
@@ -580,7 +581,9 @@ onAuthStateChanged(auth, async user => {
     roleBadge.textContent = `Perfil: ${getRoleLabel(currentRole)}`;
     roleBadge.classList.remove("d-none");
 
+    // Botão liberado para todos os usuários autenticados.
     btnNewServiceOrder.classList.remove("d-none");
+    btnNewServiceOrder.disabled = false;
 
     navUsers.classList.toggle(
         "d-none",
@@ -589,3 +592,4 @@ onAuthStateChanged(auth, async user => {
 
     await loadServiceOrders();
 });
+
