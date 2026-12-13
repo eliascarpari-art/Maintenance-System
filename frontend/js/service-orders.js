@@ -140,6 +140,8 @@ function getStatusClass(status) {
 }
 
 // Renderiza a tabela de ordens de serviço.
+
+// Renderiza a tabela de ordens de serviço.
 function renderTable() {
     const search = searchInput.value.trim().toLocaleLowerCase("pt-BR");
 
@@ -173,18 +175,23 @@ function renderTable() {
     filteredServiceOrders.forEach(serviceOrder => {
         const row = document.createElement("tr");
 
+        // Equipamento.
         row.appendChild(createCell(
             getEquipmentName(serviceOrder.equipmentId)
         ));
 
+        // Técnico.
         row.appendChild(createCell(
             getTechnicianName(serviceOrder.technicianId)
         ));
 
+        // Descrição.
         row.appendChild(createCell(serviceOrder.description));
 
+        // Prioridade.
         row.appendChild(createCell(serviceOrder.priority));
 
+        // Data.
         row.appendChild(createCell(formatDate(serviceOrder.date)));
 
         // Status.
@@ -200,29 +207,26 @@ function renderTable() {
         // Ações.
         const actions = document.createElement("td");
 
-            actions.appendChild(createActionButton(
-                "Editar",
-                "btn-outline-primary",
-                "edit",
-                serviceOrder.id
-            ));
+        actions.appendChild(createActionButton(
+            "Editar",
+            "btn-outline-primary",
+            "edit",
+            serviceOrder.id
+        ));
 
-            if (
-                serviceOrder.status !== "Concluída" &&
-                serviceOrder.status !== "Cancelada"
-            ) {
-                actions.appendChild(createActionButton(
-                    "Concluir",
-                    "btn-success",
-                    "conclude",
-                    serviceOrder.id
-                ));
-            }
+        actions.appendChild(createActionButton(
+            "Concluir",
+            "btn-success",
+            "conclude",
+            serviceOrder.id
+        ));
 
         row.appendChild(actions);
+
         serviceOrdersTable.appendChild(row);
     });
 }
+
 
 // Carrega os equipamentos e técnicos para os selects.
 async function loadFormOptions() {
