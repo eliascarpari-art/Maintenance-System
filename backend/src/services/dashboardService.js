@@ -5,7 +5,7 @@ const prisma = require("../database/prisma");
 async function getActiveEquipmentsTotal() {
     return await prisma.equipment.count({
         where: {
-            status: "Ativo"
+            status: "active"
         }
     });
 }
@@ -14,7 +14,7 @@ async function getActiveEquipmentsTotal() {
 async function getPreventiveMaintenancesTotal() {
     return await prisma.equipment.count({
         where: {
-            status: "Manutenção Preventiva"
+            status: "maintenance"
         }
     });
 }
@@ -23,7 +23,16 @@ async function getPreventiveMaintenancesTotal() {
 async function getMaintenanceEquipmentsTotal() {
     return await prisma.equipment.count({
         where: {
-            status: "Em Manutenção"
+            status: "preventive"
+        }
+    });
+}
+
+
+async function getMaintenanceEquipmentsTotal() {
+    return await prisma.equipment.count({
+        where: {
+            status: "inactive"
         }
     });
 }
