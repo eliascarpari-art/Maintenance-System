@@ -70,11 +70,19 @@ async function createServiceOrder(data) {
 
 // Atualiza uma ordem de serviço existente.
 async function updateServiceOrder(id, data) {
+    const updateData = { ...data };
+
+    if (data.status === "Concluída") {
+        updateData.completedAt = new Date();
+    } else if (data.status) {
+        updateData.completedAt = null;
+    }
+
     return await prisma.serviceOrder.update({
         where: {
             id
         },
-        data
+        data: updateData
     });
 }
 
