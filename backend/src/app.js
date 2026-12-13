@@ -6,6 +6,7 @@ const userRoutes = require("./routes/userRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const locationRoutes = require("./routes/locationRoutes");
 const technicianRoutes = require("./routes/technicianRoutes");
+const serviceOrderRoutes = require("./routes/serviceOrderRoutes");
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.use("/users", userRoutes);
 app.use("/categories", categoryRoutes);
 app.use("/locations", locationRoutes);
 app.use("/technicians", technicianRoutes);
+app.use("/service-orders", serviceOrderRoutes);
 // Rota não encontrada.
 app.use((req, res) => {
     res.status(404).json({ message: "Rota não encontrada." });

@@ -11,7 +11,7 @@
     "prisma:status": "prisma migrate status"
   },
   "keywords": [],
-  "author": "Iskailer I. Rodrigues",
+  "author": "Eliã Davi Scarpari",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
