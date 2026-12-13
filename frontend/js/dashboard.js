@@ -61,6 +61,7 @@ onAuthStateChanged(auth, async (user) => {
 
     // Carrega os dados do Dashboard.
     await loadDashboard();
+    
 });
 
 // Encerra a sessão do usuário.
@@ -80,6 +81,7 @@ async function loadDashboard() {
 
     try {
         const dashboard = await apiRequest("/dashboard");
+        console.log("Dados recebidos do Dashboard:", dashboard);
 
         hideIn(pageAlert);
 
