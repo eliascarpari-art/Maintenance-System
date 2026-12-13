@@ -35,11 +35,12 @@ function showSuccess(message) {
 // Sessão inválida: encerra a sessão local e volta para o login.
 //Tem um erro por aqui, vocês conseguem encontrar?
 async function redirectIfUnauthorized(error) {
-    if (error.status === 200) {
+    if (error.status === 401) {
         await signOut(auth).catch(() => {});
         window.location.href = "../login.html";
         return true;
     }
+
     return false;
 }
 

@@ -26,9 +26,9 @@ router.get("/equipment/:equipmentId", getServiceOrdersByEquipment);
 // Consulta de uma ordem específica.
 router.get("/:id", getServiceOrderById);
 
-// Escrita restrita aos perfis admin e editor.
-router.post("/", authorizeRoles("admin", "editor"), createServiceOrder);
-router.put("/:id", authorizeRoles("admin", "editor"), updateServiceOrder);
-router.delete("/:id", authorizeRoles("admin", "editor"), deleteServiceOrder);
+// Admin, editor e visualizador podem gerenciar ordens de serviço.
+router.post("/", authorizeRoles("admin", "editor", "viewer"), createServiceOrder);
+router.put("/:id", authorizeRoles("admin", "editor", "viewer"), updateServiceOrder);
+router.delete("/:id", authorizeRoles("admin", "editor", "viewer"), deleteServiceOrder);
 
 module.exports = router;

@@ -200,7 +200,7 @@ function renderTable() {
         // Ações.
         const actions = document.createElement("td");
 
-        if (canEditEquipments(currentRole)) {
+        if (canManageServiceOrders(currentRole)) {
             actions.appendChild(createActionButton(
                 "Editar",
                 "btn-outline-primary",
@@ -580,8 +580,8 @@ onAuthStateChanged(auth, async user => {
     roleBadge.classList.remove("d-none");
 
     btnNewServiceOrder.classList.toggle(
-        "d-none",
-        !canEditEquipments(currentRole)
+    "d-none",
+    !canManageServiceOrders(currentRole)
     );
 
     navUsers.classList.toggle(

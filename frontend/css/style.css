@@ -7,3 +7,12 @@
 .vh-90 {
     min-height: 90vh !important;
 }
+
+.menu-hover {
+    transition: background-color 0.2s ease;
+}
+
+.menu-hover:hover {
+    background-color: #495057;
+    color: white !important;
+}
