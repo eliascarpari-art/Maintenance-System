@@ -46,4 +46,45 @@ async function updateUserRole(req, res) {
     }
 }
 
-module.exports = { getMe, listUsers, updateUserRole };
+// Exclui um usuário do Firebase.
+async function deleteUser(req, res) {
+    const { uid } = req.params;
+
+    // Impede que o administrador exclua a própria conta.
+    if (uid === req.user.uid) {
+        return res.status(400).json({
+            message: "Você não pode excluir sua própria conta."
+        });
+    }
+
+    try {
+        const result = await userService.deleteUser(uid);
+        res.json(result);
+
+    } catch (error) {
+        if (error.code === "auth/user-not-found") {
+            return res.status(404).json({
+                message: "Usuário não encontrado."
+            });
+        }
+
+        if (error.code === "auth/invalid-uid") {
+            return res.status(400).json({
+                message: "Identificador de usuário inválido."
+            });
+        }
+
+        console.error("Erro ao excluir usuário: ", error.code || error.message);
+
+        res.status(500).json({
+            message: "Erro ao excluir usuário."
+        });
+    }
+}
+
+module.exports = {
+    getMe,
+    listUsers,
+    updateUserRole,
+    deleteUser
+};

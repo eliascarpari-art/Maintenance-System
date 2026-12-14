@@ -35,4 +35,18 @@ async function setUserRole(uid, role) {
     return toUser(updated);
 }
 
-module.exports = { VALID_ROLES, listUsers, setUserRole };
+// Exclui um usuário do Firebase pelo UID.
+async function deleteUser(uid) {
+    await firebaseAdminAuth.deleteUser(uid);
+
+    return {
+        message: "Usuário excluído com sucesso."
+    };
+}
+
+module.exports = {
+    VALID_ROLES,
+    listUsers,
+    setUserRole,
+    deleteUser
+};

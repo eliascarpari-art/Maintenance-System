@@ -115,26 +115,45 @@ function renderTable() {
         renderMessageRow("Nenhum usuário encontrado.");
         return;
     }
+
     usersTable.replaceChildren();
+
     users.forEach(user => {
         const row = document.createElement("tr");
         row.dataset.uid = user.uid;
+
         row.appendChild(createCell(user.email || "-"));
         row.appendChild(createCell(user.displayName || "-"));
         row.appendChild(createCell(getRoleLabel(user.role)));
 
+        // Campo para selecionar o perfil.
         const selectCell = document.createElement("td");
         selectCell.appendChild(createRoleSelect(user));
         row.appendChild(selectCell);
 
+        // Botões de ação.
         const actionCell = document.createElement("td");
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "btn btn-sm btn-success";
-        button.textContent = "Salvar";
-        button.dataset.action = "save";
-        button.dataset.uid = user.uid;
-        actionCell.appendChild(button);
+
+        // Botão salvar.
+        const saveButton = document.createElement("button");
+        saveButton.type = "button";
+        saveButton.className = "btn btn-sm btn-success";
+        saveButton.textContent = "Salvar";
+        saveButton.dataset.action = "save";
+        saveButton.dataset.uid = user.uid;
+
+        actionCell.appendChild(saveButton);
+
+        // Botão excluir.
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "btn btn-sm btn-danger ms-2";
+        deleteButton.textContent = "Excluir";
+        deleteButton.dataset.action = "delete";
+        deleteButton.dataset.uid = user.uid;
+
+        actionCell.appendChild(deleteButton);
+
         row.appendChild(actionCell);
 
         usersTable.appendChild(row);
@@ -195,5 +214,48 @@ usersTable.addEventListener("click", async (event) => {
         }
         showIn(pageAlert, error.message);
         button.disabled = false;
+    }
+});
+
+
+
+//Botão excluir usuario
+
+usersTable.addEventListener("click", async (event) => {
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+    const uid = button.dataset.uid;
+    const action = button.dataset.action;
+
+    // Verifica se clicou em Salvar.
+    if (action === "save") {
+        await saveUserRole(uid);
+    }
+
+    // Verifica se clicou em Excluir.
+    if (action === "delete") {
+        const confirmed = confirm("Tem certeza que deseja excluir este usuário?");
+
+        if (!confirmed) return;
+
+        try {
+            await apiRequest(`/users/${uid}`, {
+                method: "DELETE"
+            });
+
+            // Remove o usuário da lista local.
+            users = users.filter(user => user.uid !== uid);
+
+            // Atualiza a tabela.
+            renderTable();
+
+            alert("Usuário excluído com sucesso!");
+
+        } catch (error) {
+            console.error("Erro ao excluir usuário:", error);
+            alert(error.message || "Erro ao excluir usuário.");
+        }
     }
 });
