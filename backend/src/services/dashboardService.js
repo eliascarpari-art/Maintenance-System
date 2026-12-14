@@ -14,7 +14,7 @@ async function getActiveEquipmentsTotal() {
 async function getPreventiveMaintenancesTotal() {
     return await prisma.equipment.count({
         where: {
-            status: "maintenance"
+            status: "preventive"
         }
     });
 }
@@ -23,7 +23,7 @@ async function getPreventiveMaintenancesTotal() {
 async function getMaintenanceEquipmentsTotal() {
     return await prisma.equipment.count({
         where: {
-            status: "preventive"
+            status: "maintenance"
         }
     });
 }
