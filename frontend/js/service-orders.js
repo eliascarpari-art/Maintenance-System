@@ -8,7 +8,8 @@ import { apiRequest } from "./api.js";
 import {
     refreshUserRole,
     isAdmin,
-    getRoleLabel
+    getRoleLabel,
+    canEditOrders
 } from "./auth-role.js";
 
 import {
@@ -80,7 +81,7 @@ function showSuccess(message) {
 // Trata erros de autenticação.
 async function redirectIfUnauthorized(error) {
     if (error.status === 401) {
-        await signOut(auth).catch(() => {});
+        await signOut(auth).catch(() => { });
         window.location.href = "../login.html";
         return true;
     }
@@ -204,23 +205,29 @@ function renderTable() {
         row.appendChild(statusCell);
 
         // Ações.
-        const actions = document.createElement("td");
+        if (canEditOrders(currentRole)) {
 
-        actions.appendChild(createActionButton(
-            "Editar",
-            "btn-outline-primary",
-            "edit",
-            serviceOrder.id
-        ));
+            const actions = document.createElement("td");
 
-        actions.appendChild(createActionButton(
-            "Concluir",
-            "btn-success",
-            "conclude",
-            serviceOrder.id
-        ));
+            actions.appendChild(createActionButton(
+                "Editar",
+                "btn-outline-primary",
+                "edit",
+                serviceOrder.id
+            ));
 
-        row.appendChild(actions);
+            actions.appendChild(createActionButton(
+                "Concluir",
+                "btn-success",
+                "conclude",
+                serviceOrder.id
+            ));
+
+
+
+            row.appendChild(actions);
+
+        }
 
         serviceOrdersTable.appendChild(row);
     });
@@ -448,7 +455,7 @@ serviceOrdersTable.addEventListener("click", async event => {
 
         return;
     }
-    
+
 });
 
 // Cadastra ou atualiza uma ordem de serviço.
@@ -562,7 +569,7 @@ logoutButton.addEventListener("click", async () => {
 });
 
 
- // Verifica autenticação e perfil.
+// Verifica autenticação e perfil.
 onAuthStateChanged(auth, async user => {
     if (!user) {
         window.location.href = "../login.html";

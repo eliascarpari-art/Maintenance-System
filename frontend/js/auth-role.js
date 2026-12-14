@@ -2,8 +2,8 @@
 // Perfis (roles) vêm das custom claims do Firebase; o backend é quem de fato valida o acesso.
 const roleLabels = {
     admin: "Administrador",
-    editor: "Editor",
-    viewer: "Técnico"
+    tecnico: "Técnico",
+    viewer: "Visualizador"
 };
 
 // Lê o perfil das claims do ID Token; sem claim, o usuário é visualizador.
@@ -21,7 +21,11 @@ export async function refreshUserRole(user) {
 
 // Permissão para editar equipamentos.
 export function canEditEquipments(role) {
-    return role === "admin" || role === "editor";
+    return role === "admin";
+}
+
+export function canEditOrders(role) {
+    return role === "admin" || role === "tecnico";
 }
 
 // Verifica se é administrador.
