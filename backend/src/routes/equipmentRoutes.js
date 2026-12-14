@@ -14,7 +14,7 @@ const {
 // Todas as rotas de equipamentos exigem ID Token válido.
 router.use(authenticateToken);
 
-router.get("/", getAllEquipments);
+router.get("/", getAllEquipments);// procura todos os equipamentos no controller
 router.get("/:id", getEquipmentById);
 // Escrita restrita aos perfis admin e editor; leitura liberada a qualquer perfil.
 router.post("/", authorizeRoles("admin", "editor"), upload.single("photo"), createEquipment);

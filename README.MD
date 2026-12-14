@@ -1,54 +1,170 @@
-Nome: Sistema de manutenção de equipamentos
-Objetivo: Criar um sistema para o controle da manutenção de equipamentos
-Tecnologias: HTML, JS, CSS, Node ...
-Autor: Eliã Scarpari
+# Sistema de Manutenção de Equipamentos
+
+**Autor:** Eliã Scarpari
+
+## Sobre o projeto
+
+O Sistema de Manutenção de Equipamentos é uma aplicação web desenvolvida para facilitar o gerenciamento e o controle de equipamentos, permitindo organizar informações, acompanhar situações de manutenção e administrar os recursos cadastrados.
+
+O objetivo é centralizar as informações dos equipamentos e oferecer uma ferramenta simples e organizada para auxiliar no controle das manutenções.
+
+## Tecnologias utilizadas
+
+**Frontend**
+- HTML5
+- CSS3
+- JavaScript (ES Modules)
+- Bootstrap 5.3
+
+**Backend**
+- Node.js
+- Express
+- Prisma ORM
+
+**Banco de dados e serviços**
+- PostgreSQL (Supabase)
+- Firebase Authentication
+- Firebase Admin SDK
+- Supabase Storage
+
+## Funcionalidades
+
+- Cadastro, edição, consulta e exclusão de equipamentos.
+- Gerenciamento de categorias.
+- Gerenciamento de locais.
+- Gerenciamento de técnicos.
+- Controle de situação dos equipamentos.
+- Upload e visualização de fotos dos equipamentos.
+- Dashboard com indicadores e informações gerais.
+- Pesquisa e filtragem de registros.
+- Autenticação de usuários.
+- Controle de permissões por nível de acesso.
+
+## Segurança e controle de acesso
+
+O sistema utiliza o Firebase Authentication para autenticação dos usuários e o Firebase Admin SDK para validar os tokens enviados pelo frontend.
+
+O controle de acesso utiliza três níveis de permissão:
+
+- **Admin:** acesso administrativo ao sistema.
+- **Editor:** pode realizar operações de cadastro, edição e exclusão permitidas.
+- **Viewer:** possui acesso somente à visualização dos dados.
+
+O backend valida as permissões antes de permitir operações protegidas.
 
 ## Como executar localmente
 
-Pré-requisitos: Node.js 20 ou superior (com npm), um projeto no Supabase e um projeto no Firebase com o provedor E-mail/Senha ativado.
+### Pré-requisitos
+
+- Node.js 20 ou superior (com npm).
+- Projeto configurado no Supabase.
+- Projeto configurado no Firebase.
+- Provedor de autenticação E-mail/Senha ativado no Firebase.
 
 ### Backend
 
-1. Instale as dependências:
+1. Entre na pasta do backend:
 
    ```powershell
    cd backend
+   ```
+
+2. Instale as dependências:
+
+   ```powershell
    npm install
    ```
 
-2. Copie `backend/.env.example` para `backend/.env` e preencha os valores:
+3. Copie o arquivo `.env.example` para `.env` e configure as variáveis:
+
    - `DATABASE_URL`: conexão do Supabase pelo pooler (porta 6543, com `?pgbouncer=true`).
-   - `DIRECT_URL`: conexão direta do Supabase (porta 5432), usada pelo Prisma Migrate.
-   - `GOOGLE_APPLICATION_CREDENTIALS`: caminho do JSON da conta de serviço do Firebase Admin (Firebase Console > Configurações do projeto > Contas de serviço), relativo à pasta `backend/`. Guarde o arquivo em `backend/secrets/` (ignorado pelo Git).
-   - `PORT` (opcional, padrão 3000) e `CORS_ORIGINS` (opcional, origens extras separadas por vírgula).
+   - `DIRECT_URL`: conexão direta do Supabase (porta 5432), utilizada pelo Prisma Migrate.
+   - `GOOGLE_APPLICATION_CREDENTIALS`: caminho do JSON da conta de serviço do Firebase Admin, relativo à pasta `backend/`.
+   - `PORT`: porta do servidor (opcional, padrão 3000).
+   - `CORS_ORIGINS`: origens adicionais permitidas pelo CORS (opcional).
 
-   Nunca versione o `.env` nem o JSON da conta de serviço.
+   O arquivo JSON da conta de serviço deve ficar em `backend/secrets/`.
 
-3. Gere o Prisma Client e confira as migrações (não destrutivo):
+   **Importante:** nunca envie o arquivo `.env` ou o JSON da conta de serviço para o GitHub.
+
+4. Gere o Prisma Client e verifique as migrações:
 
    ```powershell
    npx prisma generate
    npx prisma migrate status
-   npx prisma migrate deploy   # somente se houver migrações pendentes
    ```
 
-4. Inicie o servidor:
+   Caso existam migrações pendentes:
 
    ```powershell
-   npm run dev     # com recarga automática
-   npm start       # sem recarga
+   npx prisma migrate deploy
    ```
 
-   O servidor informa a URL no terminal (padrão `http://localhost:3000`). Todas as rotas `/equipments` exigem o cabeçalho `Authorization: Bearer <Firebase ID Token>`.
+5. Inicie o servidor:
+
+   ```powershell
+   npm run dev
+   ```
+
+   Ou, sem recarga automática:
+
+   ```powershell
+   npm start
+   ```
+
+   Por padrão, o servidor estará disponível em:
+
+   `http://localhost:3000`
+
+   As rotas protegidas exigem o cabeçalho:
+
+   ```http
+   Authorization: Bearer <Firebase ID Token>
+   ```
 
 ### Frontend
 
-1. Abra a pasta `frontend/` no VS Code e inicie o Live Server na porta 5500.
-2. Acesse `http://127.0.0.1:5500/login.html` (ou `http://localhost:5500/login.html`).
-3. Não abra os arquivos HTML direto pelo `file://`: os módulos ES e o CORS não funcionam assim.
-4. Se usar `127.0.0.1`, adicione esse domínio em Firebase Console > Authentication > Settings > Authorized domains.
+1. Abra a pasta `frontend/` no VS Code.
+2. Inicie o Live Server na porta 5500.
+3. Acesse:
 
-A URL da API fica em `frontend/js/api.js` (`API_BASE_URL`).
-# Maintenance-System
-# Maintenance-System
-# Maintenance-System
+   `http://127.0.0.1:5500/login.html`
+
+   Também é possível utilizar:
+
+   `http://localhost:5500/login.html`
+
+4. Caso utilize `127.0.0.1`, adicione esse domínio em Firebase Console > Authentication > Settings > Authorized domains.
+
+**Observações:**
+- Não abra os arquivos HTML diretamente pelo `file://`.
+- A URL da API é configurada em `frontend/js/api.js`, na variável `API_BASE_URL`.
+
+## Estrutura do projeto
+
+```text
+Maintenance-System/
+│
+├── backend/
+│   ├── prisma/
+│   ├── routes/
+│   ├── controllers/
+│   ├── services/
+│   ├── middlewares/
+│   ├── config/
+│   └── server.js
+│
+├── frontend/
+│   ├── css/
+│   ├── js/
+│   ├── pages/
+│   └── login.html
+│
+└── README.md
+```
+
+*A estrutura acima é ilustrativa e pode ser ajustada conforme a organização atual das pastas.*
+
+## Autor
+
+Desenvolvido por **Eliã Scarpari**.

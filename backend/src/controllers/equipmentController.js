@@ -85,6 +85,9 @@ function handlePrismaError(error, res, action) {
     return res.status(500).json({ message: `Erro ao ${action} equipamento.` });
 }
 
+
+
+//procura todos os equipamentos no service 
 async function getAllEquipments(req, res) {
     try {
         const equipments = await equipmentService.getAllEquipments();

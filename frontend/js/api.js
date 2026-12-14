@@ -69,11 +69,12 @@ export async function apiRequest(path, options = {}) {
 
     let response;
 
+    
     try {
 
-        // Envia a requisição ao backend.
+        // Envia a requisição ao backend. exemplo /equipments vai para app.js procurar a rota
         response = await fetch(url, {
-            ...options,
+            ...options,//exemplo get quando não for informado o metodo
             headers
         });
 

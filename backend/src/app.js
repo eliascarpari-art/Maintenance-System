@@ -30,7 +30,7 @@ app.use(cors({
 
 app.use(express.json());
 
-app.use("/equipments", equipmentRoutes);
+app.use("/equipments", equipmentRoutes);// vai para a equipamentRoutes
 app.use("/users", userRoutes);
 app.use("/categories", categoryRoutes);
 app.use("/locations", locationRoutes);

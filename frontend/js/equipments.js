@@ -67,7 +67,6 @@ const equipmentHistoryInfo = document.getElementById("equipmentHistoryInfo");
 const equipmentHistoryTable = document.getElementById("equipmentHistoryTable");
 const historyAlert = document.getElementById("historyAlert");
 
-const equipmentLocation = document.getElementById("equipmentLocation");
 
 const roleBadge = document.getElementById("roleBadge");
 const navUsers = document.getElementById("navUsers");
@@ -76,7 +75,6 @@ const statusLabels = {
     active: "Ativo",
     maintenance: "Manutenção",
     preventive: "Preventiva",
-    inactive: "Inativo"
 };
 
 // Estado da tela.
@@ -145,8 +143,8 @@ function renderTable() {
             equipment.patrimony,
             equipment.category,
             equipment.location
-        ].some(value =>
-            String(value || "").toLowerCase().includes(search)
+        ].some(value =>// some verifica se pelo menos um equipamento atende a condição de algum dos campos de equipamento
+            String(value || "").toLowerCase().includes(search)// converte para string  para fazer a pesquisa  do que stá sendo digitado 
         )
     );
 
@@ -161,7 +159,7 @@ function renderTable() {
         return;
     }
 
-    equipmentsTable.replaceChildren();
+    equipmentsTable.replaceChildren();// limpa da tabela
 
     filteredEquipments.forEach(equipment => {
         const row = document.createElement("tr");
@@ -186,8 +184,8 @@ function renderTable() {
             img.alt = "Foto do equipamento";
             img.style.width = "50px";
             img.style.height = "50px";
-            img.style.objectFit = "cover";
-            img.className = "rounded";
+            img.style.objectFit = "cover";//faz a imagem preencher todo o espaço disponível, mantendo sua proporção. Se necessário, corta um pedaço da imagem.
+            img.className = "rounded";//classe do Bootstrap que arredonda os cantos da imagem.
             img.style.cursor = "pointer";
             img.title = "Clique para ampliar a imagem";
 
@@ -234,7 +232,7 @@ function renderTable() {
     });
 }
 
-// Busca equipamentos na API
+// Busca equipamentos na API e chama a render table 
 async function loadEquipments() {
     renderMessageRow(
         equipmentsTable,
@@ -245,7 +243,7 @@ async function loadEquipments() {
     try {
         equipments = await apiRequest("/equipments");
 
-        hideIn(pageAlert);
+        hideIn(pageAlert);// função de esconder elementos
         renderTable();
 
     } catch (error) {
@@ -338,7 +336,8 @@ async function loadEquipmentHistory(equipment) {
     }
 }
 
-// Limpa o formulário
+// Limpa o formulário do botão novo equipamento
+
 function resetForm() {
     equipmentForm.reset();
 
@@ -351,7 +350,11 @@ function resetForm() {
     statusInput.querySelectorAll("option[data-legacy]").forEach(option => {
         option.remove();
     });
+
+    equipmentPhotoPreview.src = "";
+    equipmentPhotoPreviewContainer.classList.add("d-none");
 }
+
 
 // Seleciona status, incluindo valores antigos
 function selectStatus(status) {
