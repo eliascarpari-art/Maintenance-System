@@ -2,7 +2,7 @@
 // Perfis (roles) vêm das custom claims do Firebase; o backend é quem de fato valida o acesso.
 const roleLabels = {
     admin: "Administrador",
-    tecnico: "Técnico",
+    editor: "Técnico",
     viewer: "Visualizador"
 };
 
@@ -25,7 +25,7 @@ export function canEditEquipments(role) {
 }
 
 export function canEditOrders(role) {
-    return role === "admin" || role === "tecnico";
+    return role === "admin" || role === "editor";
 }
 
 // Verifica se é administrador.

@@ -1,6 +1,6 @@
 const { firebaseAdminAuth } = require("../firebaseAdmin");
 
-const VALID_ROLES = ["admin", "tecnico", "viewer"];
+const VALID_ROLES = ["admin", "editor", "viewer"];
 
 function toUser(userRecord) {
     const claims = userRecord.customClaims || {};

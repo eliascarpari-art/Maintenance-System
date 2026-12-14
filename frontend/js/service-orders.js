@@ -203,11 +203,11 @@ function renderTable() {
 
         statusCell.appendChild(statusBadge);
         row.appendChild(statusCell);
-
+        const actions = document.createElement("td");
         // Ações.
         if (canEditOrders(currentRole)) {
 
-            const actions = document.createElement("td");
+            
 
             actions.appendChild(createActionButton(
                 "Editar",
@@ -222,12 +222,12 @@ function renderTable() {
                 "conclude",
                 serviceOrder.id
             ));
-
-
-
-            row.appendChild(actions);
-
         }
+        else
+        {
+                actions.textContent = "-";
+        }
+        row.appendChild(actions);
 
         serviceOrdersTable.appendChild(row);
     });
