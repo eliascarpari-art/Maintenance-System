@@ -87,7 +87,7 @@ async function redirectIfUnauthorized(error) {
 
 // Renderiza a tabela de técnicos.
 function renderTable() {
-    const search = searchInput.value.trim().toLocaleLowerCase("pt-BR");
+    const search = searchInput.value.trim().toLocaleLowerCase();
 
     const filteredTechnicians = technicians.filter(technician => {
         return [
@@ -97,7 +97,7 @@ function renderTable() {
             technician.specialty,
             technician.profile
         ].some(value =>
-            String(value || "").toLocaleLowerCase("pt-BR").includes(search)
+            String(value || "").toLocaleLowerCase().includes(search)
         );
     });
 

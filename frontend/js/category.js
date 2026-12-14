@@ -84,17 +84,17 @@ async function redirectIfUnauthorized(error) {
 function countEquipmentsByCategory(categoryName) {
     return equipments.filter(equipment => {
         return typeof equipment.category === "string" &&
-            equipment.category.trim().toLocaleLowerCase("pt-BR") ===
-            categoryName.trim().toLocaleLowerCase("pt-BR");
+            equipment.category.trim().toLocaleLowerCase() ===
+            categoryName.trim().toLocaleLowerCase();
     }).length;
 }
 
 // Renderiza a tabela de categorias.
 function renderTable() {
-    const search = searchInput.value.trim().toLocaleLowerCase("pt-BR");
+    const search = searchInput.value.trim().toLocaleLowerCase();
 
     const filteredCategories = categories.filter(category =>
-        category.name.toLocaleLowerCase("pt-BR").includes(search)
+        category.name.toLocaleLowerCase().includes(search)
     );
 
     if (filteredCategories.length === 0) {

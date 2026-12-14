@@ -97,7 +97,7 @@ function formatDate(value) {
 
     if (isNaN(date.getTime())) return "-";
 
-    return date.toLocaleDateString("pt-BR", {
+    return date.toLocaleDateString({
         timeZone: "UTC"
     });
 }
@@ -143,7 +143,7 @@ function getStatusClass(status) {
 
 // Renderiza a tabela de ordens de serviço.
 function renderTable() {
-    const search = searchInput.value.trim().toLocaleLowerCase("pt-BR");
+    const search = searchInput.value.trim().toLocaleLowerCase();
 
     const filteredServiceOrders = serviceOrders.filter(serviceOrder => {
         return [
@@ -154,7 +154,7 @@ function renderTable() {
             serviceOrder.status,
             formatDate(serviceOrder.date)
         ].some(value =>
-            String(value || "").toLocaleLowerCase("pt-BR").includes(search)
+            String(value || "").toLocaleLowerCase().includes(search)
         );
     });
 
