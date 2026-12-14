@@ -21,7 +21,7 @@ async function updateUserRole(req, res) {
 
     if (typeof role !== "string" || !userService.VALID_ROLES.includes(role)) {
         return res.status(400).json({
-            message: "Perfil inválido. Use admin, editor ou viewer."
+            message: "Perfil inválido."
         });
     }
     // Impede que o administrador remova o próprio perfil de admin.

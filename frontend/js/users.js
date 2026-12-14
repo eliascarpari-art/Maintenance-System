@@ -12,7 +12,7 @@ const restrictedMessage = document.getElementById("restrictedMessage");
 const pageAlert = document.getElementById("pageAlert");
 const pageSuccess = document.getElementById("pageSuccess");
 
-const roles = ["admin", "editor", "viewer"];
+const roles = ["admin", "tecnico", "viewer"];
 
 let users = [];
 let currentUid = null;
