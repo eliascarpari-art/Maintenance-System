@@ -19,35 +19,41 @@ async function getPreventiveMaintenancesTotal() {
     });
 }
 
-// Busca a quantidade de equipamentos em manutenção.
+// // Busca a quantidade de equipamentos em manutenção.
+// async function getMaintenanceEquipmentsTotal() {
+//     return await prisma.equipment.count({
+//         where: {
+//             status: "maintenance"
+//         }
+//     });
+    
+// }
+
 async function getMaintenanceEquipmentsTotal() {
-    console.log("procurando equipamentos em manutenção");
-    return await prisma.equipment.count({
+
+    const equipments = await prisma.equipment.findMany({
+        select: {
+            id: true,
+            name: true,
+            status: true
+        }
+    });
+
+    console.log("STATUS DOS EQUIPAMENTOS:");
+
+    console.table(equipments);
+
+    const total = await prisma.equipment.count({
         where: {
             status: "maintenance"
         }
     });
-    
+
+    console.log("Total em manutenção:", total);
+
+    return total;
 }
 
-
-async function getMaintenanceEquipmentsTotal() {
-    return await prisma.equipment.count({
-        where: {
-            status: "inactive"
-        }
-    });
-}
-
-// Busca as ordens de serviço mais recentes.
-async function getRecentServiceOrders() {
-    return await prisma.serviceOrder.findMany({
-        orderBy: {
-            date: "desc"
-        },
-        take: 5
-    });
-}
 
 // Busca todos os dados necessários para o Dashboard.
 async function getDashboardData() {
@@ -55,19 +61,16 @@ async function getDashboardData() {
         activesTotal,
         preventivesTotal,
         maintenanceEquipmentsTotal,
-        recentServiceOrders
     ] = await Promise.all([
         getActiveEquipmentsTotal(),
         getPreventiveMaintenancesTotal(),
-        getMaintenanceEquipmentsTotal(),
-        getRecentServiceOrders()
+        getMaintenanceEquipmentsTotal()
     ]);
 
     return {
         activesTotal,
         preventivesTotal,
-        maintenanceEquipmentsTotal,
-        recentServiceOrders
+        maintenanceEquipmentsTotal
     };
 }
 
@@ -75,6 +78,5 @@ module.exports = {
     getActiveEquipmentsTotal,
     getPreventiveMaintenancesTotal,
     getMaintenanceEquipmentsTotal,
-    getRecentServiceOrders,
     getDashboardData
 };
