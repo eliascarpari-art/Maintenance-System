@@ -21,11 +21,13 @@ async function getPreventiveMaintenancesTotal() {
 
 // Busca a quantidade de equipamentos em manutenção.
 async function getMaintenanceEquipmentsTotal() {
+    console.log("procurando equipamentos em manutenção");
     return await prisma.equipment.count({
         where: {
             status: "maintenance"
         }
     });
+    
 }
 
 

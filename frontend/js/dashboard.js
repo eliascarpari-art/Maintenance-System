@@ -109,5 +109,5 @@ function renderIndicators(dashboard) {
 
     preventivesTotal.textContent = dashboard.preventivesTotal ?? 0;
 
-    maintenanceEquipmentsTotal.textContent = dashboard.maintenanceEquipmentsTotal ?? 0;
+    maintenanceEquipmentsTotal.textContent = dashboard.maintenanceEquipmentsTotal ?? 1;
 }
